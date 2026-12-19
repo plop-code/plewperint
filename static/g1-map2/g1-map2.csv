@@ -1,0 +1,17 @@
+ID,kind,x,y,desc::stimulus,desc::correct_figure,med::audio,lock::locked
+A,recording,870,1100,Tb5,7,Tb5.wav,
+B,recording,964,1100,Tb3,5,Tb3.wav,
+C,recording,1058,1100,Tb4,6,Tb4.wav,
+D,recording,1152,1100,Tb6,8,Tb6.wav,
+E,recording,1246,1100,Tb8,2,Tb8.wav,
+F,recording,1340,1100,Du5,1,Du5.wav,
+G,recording,1434,1100,Tb9,3,Tb9.wav,
+H,recording,1528,1100,Tb7,4,Tb7.wav,
+hum 1,hum,750,159,Du5,1,Du5_hum.wav,TRUE
+hum 2,hum,1550,159,Tb8,2,Tb8_hum.wav,TRUE
+hum 3,hum,2350,159,Tb9,3,Tb9_hum.wav,TRUE
+hum 4,hum,2350,679,Tb7,4,Tb7_hum.wav,TRUE
+hum 5,hum,2350,1199,Tb3,5,Tb3_hum.wav,TRUE
+hum 6,hum,1550,1199,Tb4,6,Tb4_hum.wav,TRUE
+hum 7,hum,750,1199,Tb5,7,Tb5_hum.wav,TRUE
+hum 8,hum,750,679,Tb6,8,Tb6_hum.wav,TRUE

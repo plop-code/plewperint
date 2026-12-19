@@ -1,0 +1,37 @@
+page,group,map,style,sentence_set,figure,stimulus,correct_square,square_start_x,square_start_y,picture_x0,picture_y0,picture_x1,picture_y1,cell_x0,cell_y0,cell_x1,cell_y1,figure_file,hum_audio
+g1-map1,1,1,old-school,A,0,(start area),,,,800,630,1600,1150,800,630,1600,1150,,
+g1-map1,1,1,old-school,A,1,Ta7,H,1528,1100,20,129,780,611,0,110,800,630,figures/Ta7_old.png,
+g1-map1,1,1,old-school,A,2,Ta4,C,1058,1100,820,129,1580,611,800,110,1600,630,figures/Ta4_old.png,
+g1-map1,1,1,old-school,A,3,Ta6,E,1246,1100,1620,129,2380,611,1600,110,2400,630,figures/Ta6_old.png,
+g1-map1,1,1,old-school,A,4,Ta1,B,964,1100,1620,649,2380,1131,1600,630,2400,1150,figures/Ta1_old.png,
+g1-map1,1,1,old-school,A,5,Du5,F,1340,1100,1620,1169,2380,1651,1600,1150,2400,1670,figures/Du5_old.png,
+g1-map1,1,1,old-school,A,6,Ta8,G,1434,1100,820,1169,1580,1651,800,1150,1600,1670,figures/Ta8_old.png,
+g1-map1,1,1,old-school,A,7,Ta2,D,1152,1100,20,1169,780,1651,0,1150,800,1670,figures/Ta2_old.png,
+g1-map1,1,1,old-school,A,8,Ta5,A,870,1100,20,649,780,1131,0,630,800,1150,figures/Ta5_old.png,
+g1-map2,1,2,new-wave,B,0,(start area),,,,800,630,1600,1150,800,630,1600,1150,,
+g1-map2,1,2,new-wave,B,1,Du5,F,1340,1100,20,129,780,611,0,110,800,630,figures/Du5.png,Du5_hum.wav
+g1-map2,1,2,new-wave,B,2,Tb8,E,1246,1100,820,129,1580,611,800,110,1600,630,figures/Tb8.png,Tb8_hum.wav
+g1-map2,1,2,new-wave,B,3,Tb9,G,1434,1100,1620,129,2380,611,1600,110,2400,630,figures/Tb9.png,Tb9_hum.wav
+g1-map2,1,2,new-wave,B,4,Tb7,H,1528,1100,1620,649,2380,1131,1600,630,2400,1150,figures/Tb7.png,Tb7_hum.wav
+g1-map2,1,2,new-wave,B,5,Tb3,B,964,1100,1620,1169,2380,1651,1600,1150,2400,1670,figures/Tb3.png,Tb3_hum.wav
+g1-map2,1,2,new-wave,B,6,Tb4,C,1058,1100,820,1169,1580,1651,800,1150,1600,1670,figures/Tb4.png,Tb4_hum.wav
+g1-map2,1,2,new-wave,B,7,Tb5,A,870,1100,20,1169,780,1651,0,1150,800,1670,figures/Tb5.png,Tb5_hum.wav
+g1-map2,1,2,new-wave,B,8,Tb6,D,1152,1100,20,649,780,1131,0,630,800,1150,figures/Tb6.png,Tb6_hum.wav
+g2-map1,2,1,new-wave,A,0,(start area),,,,800,630,1600,1150,800,630,1600,1150,,
+g2-map1,2,1,new-wave,A,1,Ta7,H,1528,1100,20,129,780,611,0,110,800,630,figures/Ta7.png,Ta7_hum.wav
+g2-map1,2,1,new-wave,A,2,Ta4,C,1058,1100,820,129,1580,611,800,110,1600,630,figures/Ta4.png,Ta4_hum.wav
+g2-map1,2,1,new-wave,A,3,Ta6,E,1246,1100,1620,129,2380,611,1600,110,2400,630,figures/Ta6.png,Ta6_hum.wav
+g2-map1,2,1,new-wave,A,4,Ta1,B,964,1100,1620,649,2380,1131,1600,630,2400,1150,figures/Ta1.png,Ta1_hum.wav
+g2-map1,2,1,new-wave,A,5,Du5,F,1340,1100,1620,1169,2380,1651,1600,1150,2400,1670,figures/Du5.png,Du5_hum.wav
+g2-map1,2,1,new-wave,A,6,Ta8,G,1434,1100,820,1169,1580,1651,800,1150,1600,1670,figures/Ta8.png,Ta8_hum.wav
+g2-map1,2,1,new-wave,A,7,Ta2,D,1152,1100,20,1169,780,1651,0,1150,800,1670,figures/Ta2.png,Ta2_hum.wav
+g2-map1,2,1,new-wave,A,8,Ta5,A,870,1100,20,649,780,1131,0,630,800,1150,figures/Ta5.png,Ta5_hum.wav
+g2-map2,2,2,old-school,B,0,(start area),,,,800,630,1600,1150,800,630,1600,1150,,
+g2-map2,2,2,old-school,B,1,Du5,F,1340,1100,20,129,780,611,0,110,800,630,figures/Du5_old.png,
+g2-map2,2,2,old-school,B,2,Tb8,E,1246,1100,820,129,1580,611,800,110,1600,630,figures/Tb8_old.png,
+g2-map2,2,2,old-school,B,3,Tb9,G,1434,1100,1620,129,2380,611,1600,110,2400,630,figures/Tb9_old.png,
+g2-map2,2,2,old-school,B,4,Tb7,H,1528,1100,1620,649,2380,1131,1600,630,2400,1150,figures/Tb7_old.png,
+g2-map2,2,2,old-school,B,5,Tb3,B,964,1100,1620,1169,2380,1651,1600,1150,2400,1670,figures/Tb3_old.png,
+g2-map2,2,2,old-school,B,6,Tb4,C,1058,1100,820,1169,1580,1651,800,1150,1600,1670,figures/Tb4_old.png,
+g2-map2,2,2,old-school,B,7,Tb5,A,870,1100,20,1169,780,1651,0,1150,800,1670,figures/Tb5_old.png,
+g2-map2,2,2,old-school,B,8,Tb6,D,1152,1100,20,649,780,1131,0,630,800,1150,figures/Tb6_old.png,

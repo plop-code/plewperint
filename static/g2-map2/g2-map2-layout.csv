@@ -1,0 +1,10 @@
+page,group,map,style,sentence_set,figure,stimulus,figure_file,x0,y0,x1,y1,cell_x0,cell_y0,cell_x1,cell_y1,hum_audio
+g2-map2,2,2,old-school,B,0,,,800,630,1600,1150,800,630,1600,1150,
+g2-map2,2,2,old-school,B,1,Du5,figures/Du5_old.png,20,129,780,611,0,110,800,630,
+g2-map2,2,2,old-school,B,2,Tb8,figures/Tb8_old.png,820,129,1580,611,800,110,1600,630,
+g2-map2,2,2,old-school,B,3,Tb9,figures/Tb9_old.png,1620,129,2380,611,1600,110,2400,630,
+g2-map2,2,2,old-school,B,4,Tb7,figures/Tb7_old.png,1620,649,2380,1131,1600,630,2400,1150,
+g2-map2,2,2,old-school,B,5,Tb3,figures/Tb3_old.png,1620,1169,2380,1651,1600,1150,2400,1670,
+g2-map2,2,2,old-school,B,6,Tb4,figures/Tb4_old.png,820,1169,1580,1651,800,1150,1600,1670,
+g2-map2,2,2,old-school,B,7,Tb5,figures/Tb5_old.png,20,1169,780,1651,0,1150,800,1670,
+g2-map2,2,2,old-school,B,8,Tb6,figures/Tb6_old.png,20,649,780,1131,0,630,800,1150,

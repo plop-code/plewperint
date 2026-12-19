@@ -1,0 +1,10 @@
+page,group,map,style,sentence_set,figure,stimulus,figure_file,x0,y0,x1,y1,cell_x0,cell_y0,cell_x1,cell_y1,hum_audio
+g2-map1,2,1,new-wave,A,0,,,800,630,1600,1150,800,630,1600,1150,
+g2-map1,2,1,new-wave,A,1,Ta7,figures/Ta7.png,20,129,780,611,0,110,800,630,Ta7_hum.wav
+g2-map1,2,1,new-wave,A,2,Ta4,figures/Ta4.png,820,129,1580,611,800,110,1600,630,Ta4_hum.wav
+g2-map1,2,1,new-wave,A,3,Ta6,figures/Ta6.png,1620,129,2380,611,1600,110,2400,630,Ta6_hum.wav
+g2-map1,2,1,new-wave,A,4,Ta1,figures/Ta1.png,1620,649,2380,1131,1600,630,2400,1150,Ta1_hum.wav
+g2-map1,2,1,new-wave,A,5,Du5,figures/Du5.png,1620,1169,2380,1651,1600,1150,2400,1670,Du5_hum.wav
+g2-map1,2,1,new-wave,A,6,Ta8,figures/Ta8.png,820,1169,1580,1651,800,1150,1600,1670,Ta8_hum.wav
+g2-map1,2,1,new-wave,A,7,Ta2,figures/Ta2.png,20,1169,780,1651,0,1150,800,1670,Ta2_hum.wav
+g2-map1,2,1,new-wave,A,8,Ta5,figures/Ta5.png,20,649,780,1131,0,630,800,1150,Ta5_hum.wav

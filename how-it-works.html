@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Maplew works</title>
+<style>
+/* Layout: one reading column; diagrams are rows of boxes that wrap and stack on narrow screens.
+   Palette and type follow plew-map.html so the page reads as part of the same tool. */
+:root {
+  color-scheme: dark;
+  --bg:#0f1419; --panel:#1a1f26; --panel-2:#161b21; --line:#2d3640;
+  --fg:#e8e8e8; --fg-2:#cfd6dd; --muted:#8a949e;
+  --accent:#4ecdc4; --accent-soft:#1f4a47; --accent-ink:#8fe8e1;
+  --warn:#ffd93d; --warn-bg:#3a2f14; --warn-line:#6b5a1e;
+  --yes:#7fe8c0; --no:#6b7680;
+  --sans:'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono:ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--sans); background:var(--bg); color:var(--fg); line-height:1.6; }
+a { color:var(--accent); }
+a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+code { font-family:var(--mono); font-size:0.88em; background:var(--panel); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+
+.page-header { background:var(--panel); border-bottom:1px solid var(--line); padding-block:28px; }
+.page-header .inner, .wrap { max-width:980px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+.nav { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:14px; font-size:13px; }
+.nav a { text-decoration:none; }
+.page-header h1 { font-size:26px; line-height:1.25; margin-bottom:8px; text-wrap:balance; }
+.page-header p { color:var(--muted); font-size:14px; max-width:68ch; }
+.jump { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.jump a { font-size:12px; text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--fg-2); background:var(--panel-2); }
+.jump a:hover { border-color:var(--accent); color:var(--accent); }
+
+.wrap { padding-block:36px 80px; display:flex; flex-direction:column; gap:44px; }
+section { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.part-label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.09em; color:var(--accent); }
+h2 { font-size:1.35rem; line-height:1.3; text-wrap:balance; }
+h3 { font-size:1.02rem; color:var(--accent-ink); margin-top:6px; }
+p, li { color:var(--fg-2); font-size:0.93rem; max-width:72ch; }
+ul, ol { padding-left:1.3em; display:flex; flex-direction:column; gap:4px; }
+.lead { font-size:1rem; color:var(--fg); }
+.note { background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn); border-radius:8px; padding:10px 14px; font-size:0.86rem; max-width:none; }
+.note code { background:rgba(0,0,0,0.25); }
+hr.part { border:none; border-top:1px solid var(--line); }
+
+/* ── Stepper (the data's journey) ── */
+.steps { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; list-style:none; padding:0; counter-reset:step; }
+.steps li { max-width:none; min-width:0; }
+.step-btn { width:100%; height:100%; text-align:left; font:inherit; color:var(--fg-2); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; flex-direction:column; gap:3px; position:relative; }
+.step-btn::before { counter-increment:step; content:counter(step); font-size:0.7rem; font-weight:700; color:var(--accent); background:var(--accent-soft); width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.step-btn strong { font-size:0.86rem; color:var(--fg); line-height:1.25; }
+.step-btn span { font-size:0.72rem; color:var(--muted); line-height:1.35; }
+.step-btn:hover { border-color:var(--accent); }
+.step-btn[aria-selected="true"] { border-color:var(--accent); background:#1b2a2c; }
+.step-panels { border:1px solid var(--line); border-radius:12px; background:var(--panel-2); }
+.step-panel { padding:18px 20px; display:flex; flex-direction:column; gap:12px; }
+.step-panel + .step-panel { border-top:1px solid var(--line); }
+.js .step-panel { display:none; border-top:none; }
+.js .step-panel.active { display:flex; }
+.step-panel h3 { margin:0; }
+.cols3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+.cols3 > div { min-width:0; display:flex; flex-direction:column; gap:6px; }
+.cols3 h4 { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); }
+.cols3 li, .cols3 p { font-size:0.86rem; }
+
+/* ── Gate diagram (what unlocks what) ── */
+.gates { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+.gate { border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:14px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+.gate .when { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--accent); font-weight:700; }
+.gate .cond { font-size:0.95rem; color:var(--fg); font-weight:600; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { font-size:0.74rem; border:1px solid var(--line); background:var(--panel-2); border-radius:999px; padding:2px 10px; color:var(--fg-2); }
+
+/* ── Tables ── */
+.table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; border-collapse:collapse; font-size:0.84rem; min-width:560px; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--fg-2); }
+tr:last-child td { border-bottom:none; }
+th { background:var(--panel); color:var(--muted); font-weight:600; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; }
+td:first-child { color:var(--fg); }
+.yes { color:var(--yes); font-weight:600; }
+.no { color:var(--no); }
+.part-of { color:var(--warn); }
+
+/* ── Order list (calibration sources) ── */
+.order { list-style:none; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; counter-reset:ord; }
+.order li { max-width:none; border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:12px; font-size:0.84rem; display:flex; flex-direction:column; gap:4px; min-width:0; }
+.order li::before { counter-increment:ord; content:"Applied " counter(ord, decimal); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--accent); font-weight:700; }
+.order li.fallback::before { content:"If none of these"; color:var(--muted); }
+.order strong { color:var(--fg); font-size:0.9rem; }
+
+/* ── Internals map ── */
+.map { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; align-items:start; }
+.lane { border:1px solid var(--line); border-radius:10px; background:var(--panel-2); padding:10px; display:flex; flex-direction:column; gap:6px; min-width:0; position:relative; }
+.lane h3 { margin:0 0 2px; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+.lane:not(:last-child)::after { content:"\25B8"; position:absolute; right:-10px; top:14px; color:var(--accent); font-size:12px; width:10px; text-align:center; }
+.node { font:inherit; text-align:left; width:100%; border:1px solid var(--line); background:var(--panel); color:var(--fg); border-radius:8px; padding:7px 9px; cursor:pointer; display:flex; flex-direction:column; gap:1px; min-width:0; }
+.node b { font-size:0.8rem; font-weight:600; overflow-wrap:anywhere; }
+.node small { font-size:0.68rem; color:var(--muted); font-family:var(--mono); overflow-wrap:anywhere; }
+.node:hover { border-color:var(--accent); }
+.node[aria-pressed="true"] { border-color:var(--accent); background:#1b2a2c; }
+.node.hub { border-color:#2e6e69; background:var(--accent-soft); }
+.node.hub b { color:var(--accent-ink); }
+.node-detail { border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:8px; background:var(--panel); padding:14px 16px; display:flex; flex-direction:column; gap:6px; min-height:96px; }
+.node-detail h3 { margin:0; }
+.node-detail p { font-size:0.88rem; max-width:none; }
+.node-detail .fn { font-family:var(--mono); font-size:0.76rem; color:var(--muted); overflow-wrap:anywhere; }
+.loop { font-size:0.86rem; color:var(--muted); border:1px dashed var(--line); border-radius:8px; padding:8px 12px; max-width:none; }
+.loop b { color:var(--accent-ink); }
+
+@media (max-width:860px){
+  .steps { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .order { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .map { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .lane::after { display:none; }
+}
+@media (max-width:560px){
+  .steps, .order, .gates, .cols3, .map { grid-template-columns:minmax(0,1fr); }
+}
+@media (prefers-reduced-motion:no-preference){
+  .step-btn, .node { transition:border-color 0.15s, background 0.15s; }
+}
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="inner">
+    <nav class="nav" aria-label="Site">
+      <a id="navEditor" href="plew-map.html">← Study page</a>
+      <a id="navGuide" href="README-plew-map.md">User guide</a>
+      <a id="navExamples" href="#" hidden>Example datasets</a>
+      <a id="navCodeMap" href="CODE-MAP.md">Code map</a>
+    </nav>
+    <h1>How Maplew works</h1>
+    <p>Maplew (the file is called <code>plew-map.html</code>) plots the rows of a table as points on a picture. In this repository it is a <b>participant page</b>: everyone who opens the study link sees the same pre-loaded dataset, listens to the items and moves them, then downloads their results. The first half needs no coding knowledge. The second half is a map of the internals for people who maintain or extend the tool.</p>
+    <div class="jump">
+      <a href="#journey">What a participant does</a>
+      <a href="#prepare">Preparing the study</a>
+      <a href="#files">Which file does what</a>
+      <a href="#saving">What the participant sends back</a>
+      <a href="#calibration">Where calibration comes from</a>
+      <a href="#internals">Under the hood</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ═════════════ PART 1 ═════════════ -->
+  <section id="journey">
+    <div class="part-label">Part 1 · For everyone</div>
+    <h2>What a participant does, in four steps</h2>
+    <p class="lead">Everything happens inside the participant's browser. Nothing is uploaded; at the end the participant downloads one file and sends it to the researcher.</p>
+
+    <ol class="steps" role="tablist" aria-label="Steps">
+      <li><button class="step-btn" role="tab" aria-selected="true" aria-controls="step-1" id="tab-1"><strong>Open the link</strong><span>The dataset loads by itself</span></button></li>
+      <li><button class="step-btn" role="tab" aria-selected="false" aria-controls="step-2" id="tab-2"><strong>Listen</strong><span>Click an item</span></button></li>
+      <li><button class="step-btn" role="tab" aria-selected="false" aria-controls="step-3" id="tab-3"><strong>Move</strong><span>Drag an item</span></button></li>
+      <li><button class="step-btn" role="tab" aria-selected="false" aria-controls="step-4" id="tab-4"><strong>Finish</strong><span>Download one file</span></button></li>
+    </ol>
+
+    <div class="step-panels">
+      <div class="step-panel active" id="step-1" role="tabpanel" aria-labelledby="tab-1">
+        <h3>1 · Open the link</h3>
+        <p>The participant opens their study page's web address, for example <code>/g1-map1/</code>. The page loads the dataset that its file in <code>content/</code> names, with its look already set. There is no sidebar, no drop zone and nothing to set up.</p>
+        <div class="cols3">
+          <div><h4>The participant sees</h4><ul><li>The instructions: above the map, or, on the study pages, in the grey box in the middle of the map, above the orange squares (zoom in to read them).</li><li>The items on the background, with a legend.</li><li><b>Finish</b> at the top right. (The <b>Undo</b> button is hidden.)</li></ul></div>
+          <div><h4>Maplew does</h4><ul><li>Fetches the table and the setup file that the page names.</li><li>Applies the setup: axes, calibration, colours, shapes, labels.</li><li>Starts every item where the CSV puts it. Nothing from an earlier visit or another map is kept.</li><li>On the study pages, sizes the map to the window so the page never scrolls (scrolling over the map zooms it).</li></ul></div>
+          <div><h4>Good to know</h4><ul><li>The start page (<code>/</code>) shows only the word Plewperint, with no links. Each participant gets the address of their own page.</li><li>The page must be opened through its web address. Opened straight from a computer's disk, the browser does not let it read its dataset, and the page says so.</li><li>Scroll to zoom and drag the background to pan. Neither changes the data.</li></ul></div>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step-2" role="tabpanel" aria-labelledby="tab-2">
+        <h3>2 · Listen</h3>
+        <p>A click on an item plays its sound. No record window opens.</p>
+        <div class="cols3">
+          <div><h4>The participant does</h4><ul><li><b>Click</b> an item: its sound plays and a yellow ring marks it.</li><li><b>Click it again</b>: the sound stops.</li><li><b>Click another item</b>: that one plays instead.</li></ul></div>
+          <div><h4>Maplew does</h4><ul><li>Plays the file named in the row's <code>med::</code> audio column, through one shared player.</li><li>Writes each play into the session log.</li></ul></div>
+          <div><h4>Good to know</h4><ul><li>An item with no sound shows <b>No sound</b> beside it for two seconds.</li><li>A sound that cannot be loaded shows <b>Sound could not be played</b>. The setup file can give both notes in another language.</li><li>Locked items play too.</li></ul></div>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step-3" role="tabpanel" aria-labelledby="tab-3">
+        <h3>3 · Move</h3>
+        <p>Items can be dragged to a new place, except the ones the researcher locked.</p>
+        <div class="cols3">
+          <div><h4>The participant does</h4><ul><li><b>Drag</b> an item to move it.</li><li>There is no undo: no <b>Undo</b> button and no Ctrl+Z. To change a move, drag the item again.</li></ul></div>
+          <div><h4>Maplew does</h4><ul><li>Turns the new screen position back into data values and writes them into the row.</li><li>Logs each move: where it came from and where it went.</li><li>Saves the work in the browser tab after every move.</li></ul></div>
+          <div><h4>Good to know</h4><ul><li>A locked item cannot be dragged; only a change to the CSV unlocks it. Nothing marks it as locked on the map.</li><li>Nothing is saved in the browser: a reload or a return to the page starts fresh. The browser asks before a reload or leaving if moves are not yet downloaded.</li><li>Dragging needs a mouse or trackpad for now; on a touch screen a tap plays the sound but items cannot be dragged.</li></ul></div>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step-4" role="tabpanel" aria-labelledby="tab-4">
+        <h3>4 · Finish</h3>
+        <p><b>Finish</b> opens a small window with a box for the participant code and, once the code is confirmed, one download button.</p>
+        <div class="cols3">
+          <div><h4>The participant does</h4><ul><li>Types their participant code and presses <b>OK</b> (or Enter). Without a code there is no download button.</li><li>Presses <b>Download results</b>.</li><li>Sends the file to the researcher.</li></ul></div>
+          <div><h4>Maplew does</h4><ul><li>If the setup gives a start area (<code>ui.startArea</code>), first counts the movable items still inside it. While any are, the window shows only a warning with the count and a way back to the map.</li><li>Names the file after the code and the page, for example <code>P07-g1-map1-results.json</code>.</li><li>Once the file is downloaded, shows what the setup file says comes next: on a map-1 page the link to map 2, on a map-2 page the completion keyword. A later move hides it again until the file is downloaded again.</li><li>Puts the final positions with the calibration, and the log, into the one file. <code>tools/study/results-to-csv.py</code> turns it back into a results CSV and a log.</li></ul></div>
+          <div><h4>Good to know</h4><ul><li>The window can be closed and the work continued; download again at the end.</li><li>Leaving the page with moves that are not yet in a download asks first.</li><li>The check for unmoved items runs only when <b>Finish</b> is pressed, not while the participant works.</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prepare">
+    <h2>Preparing the study</h2>
+    <p>For the researcher. The look of the plot (axes, calibration, colours, shapes, legend, labels) is prepared in the full Maplew editor, which lives in the original maplew repository, and saved there with <b>Export setup</b>. This repository only serves the result.</p>
+    <ol class="order">
+      <li><strong>Prepare the CSV</strong>One row per item, with <code>loc::</code> X and Y columns, a <code>med::audio</code> column naming each sound, and a <code>lock::</code> column for items that must stay where they are.</li>
+      <li><strong>Prepare the setup file</strong>Load the CSV into the full editor, set the look, press <b>Export setup</b>. Optionally add an <code>"instructions"</code> line, and a <code>"ui"</code> section for the button labels and the Finish window's text, to the JSON.</li>
+      <li><strong>Put the files in the repository</strong>The CSV, the setup file and a <code>manifest.json</code> go in a folder under <code>static/</code>, such as <code>static/g1-map1/</code>. The manifest lists the CSV, and any background image or sound files kept in that folder.</li>
+      <li><strong>Make a page for them</strong>Copy a study page's file, such as <code>content/g1-map1.md</code>, under a new name and change its <code>manifest</code> and <code>setup</code> lines.</li>
+    </ol>
+  </section>
+
+  <section id="files">
+    <h2>Which file does what</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>File</th><th>What it is for</th><th>Where it lives</th></tr></thead>
+      <tbody>
+        <tr><td><code>g1-map1.csv</code></td><td>The items: one row is one item. Each study page has its own, named after the page.</td><td><code>static/g1-map1/</code></td></tr>
+        <tr><td><code>plew-setup-g1-map1.json</code></td><td>The look, made with <b>Export setup</b> in the full editor, plus the instructions and the page's wording (<code>ui</code>).</td><td><code>static/g1-map1/</code></td></tr>
+        <tr><td><code>manifest.json</code></td><td>The files the page fetches: the CSV, and any background image or sound files kept in the folder.</td><td><code>static/g1-map1/</code></td></tr>
+        <tr><td>Sound files</td><td>Played on click. A full <code>https://</code> link in the CSV, or a file in the folder that the manifest lists.</td><td>The web, or <code>static/g1-map1/</code></td></tr>
+        <tr><td><code>g1-map1.md</code></td><td>The page <code>/g1-map1/</code>: names the manifest and the setup file.</td><td><code>content/</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Column labels</h3>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Header starts with</th><th>Meaning</th><th>Where it shows up</th></tr></thead>
+      <tbody>
+        <tr><td><code>loc::</code></td><td>A coordinate</td><td>Where the item sits; changed by dragging</td></tr>
+        <tr><td><code>dim::</code></td><td>Something to colour, size or shape by</td><td>Colour, size, shape and legend; the hover summary</td></tr>
+        <tr><td><code>med::</code></td><td>A media file name or link</td><td>The sound played on click (the first audio column)</td></tr>
+        <tr><td><code>desc::</code></td><td>Longer text</td><td>Kept in the files; not shown to participants</td></tr>
+        <tr><td><code>res::</code></td><td>Bookkeeping</td><td>Hidden everywhere, kept in the saved CSV</td></tr>
+        <tr><td><code>lock::</code></td><td>Locked item: <code>TRUE</code>, <code>yes</code>, <code>1</code> or <code>x</code> locks it; blank, <code>FALSE</code>, <code>no</code> or <code>0</code> leaves it movable</td><td>A padlock on the item; never used for colour, size or shape</td></tr>
+        <tr><td>no prefix</td><td>Guessed from the name</td><td>Usually colour, shape or the hover summary</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="saving">
+    <h2>What the participant sends back</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>What</th><th>Results CSV</th><th>Log</th></tr></thead>
+      <tbody>
+        <tr><td>Final position of every item</td><td class="yes">Yes, in the X and Y columns</td><td class="part-of">Each move, from and to</td></tr>
+        <tr><td>Every other column, prefixes included (<code>lock::</code> too)</td><td class="yes">Yes, unchanged</td><td class="no">No</td></tr>
+        <tr><td>Calibration</td><td class="yes">Yes, in one reserved row</td><td class="no">No</td></tr>
+        <tr><td>Which sounds were played, and when</td><td class="no">No</td><td class="yes">Yes</td></tr>
+        <tr><td>Undo and redo, downloads</td><td class="no">No</td><td class="yes">Yes</td></tr>
+        <tr><td>Participant code, start of the session</td><td class="part-of">In the file name</td><td class="yes">Yes</td></tr>
+      </tbody>
+    </table></div>
+    <p>The results CSV loads straight back into the full Maplew editor, which reads its calibration row. The log is a JSON file: a list of events, each with a time and a type (<code>play</code>, <code>no-sound</code>, <code>play-error</code>, <code>move</code>, <code>undo</code>, <code>redo</code>, <code>reload</code>, <code>download</code>), and, for an item, its row number and name.</p>
+  </section>
+
+<section id="calibration">
+  <h2>Where calibration comes from</h2>
+  <p>Calibration can travel with your files in three ways. When more than one is present they are applied in this order, so the later one wins.</p>
+  <ol class="order">
+    <li><strong>Reserved CSV row</strong>A row starting <code>__PLEWMAP_CALIB__</code>, written by <b>Save to CSV</b>. Read when the table loads.</li>
+    <li><strong>Sidecar file</strong><code>image.png.calib.txt</code> next to a background. Sets the four edge values when that image is shown, and again each time you switch basemap.</li>
+    <li><strong>Setup JSON</strong>Applied last, automatically, on the study page and on example pages.</li>
+    <li class="fallback"><strong>Prefill</strong>Edges guessed from your data's range plus 6%. Shown in yellow as approximate.</li>
+  </ol>
+  <p>On the participant page nobody types edge values, so the setup file's calibration is the one that counts. Prepare it in the full editor.</p>
+</section>
+
+<hr class="part">
+
+<!-- ═════════════ PART 2 ═════════════ -->
+<section id="internals">
+  <div class="part-label">Part 2 · For maintainers</div>
+  <h2>Under the hood</h2>
+  <p class="lead">One HTML file, one global state object <code>S</code>, one redraw function <code>renderAll()</code>. Almost every control follows the same loop.</p>
+  <p class="loop"><b>The loop:</b> a control fires its handler → the handler writes to <code>S</code> (or leaves a value in the DOM) → the handler calls <code>renderAll()</code> → the SVG overlay, the legend and the filter chips are rebuilt from <code>S</code>. On the participant page the controls that reach this loop are a click or drag on an item, <b>Undo</b>, and zoom and pan; the sidebar is still in the page, hidden, because the redraw reads its sliders and checkboxes.</p>
+  <p>Select any box for what it does and which functions to read. Function names match the source; the source is grouped under banner comments with the same headings.</p>
+
+  <div class="map" id="map">
+    <div class="lane">
+      <h3>1 · Inputs</h3>
+      <button class="node" data-k="drop" aria-pressed="false"><b>Drop zone and pickers</b><small>handleFiles (hidden)</small></button>
+      <button class="node" data-k="demo" aria-pressed="false"><b>Demo buttons</b><small>loadDemoALI (hidden)</small></button>
+      <button class="node" data-k="remote" aria-pressed="false"><b>Study page</b><small>loadRemoteExample · forgetSavedSessions</small></button>
+      <button class="node" data-k="setup" aria-pressed="false"><b>Setup JSON</b><small>applyVisualizationConfig</small></button>
+    </div>
+    <div class="lane">
+      <h3>2 · Intake</h3>
+      <button class="node" data-k="parse" aria-pressed="false"><b>Parse the table</b><small>ingestCSV · parseCSV · parseJSON</small></button>
+      <button class="node" data-k="classify" aria-pressed="false"><b>Classify columns</b><small>classifyColumns</small></button>
+      <button class="node" data-k="guess" aria-pressed="false"><b>First guesses</b><small>guessLocColumns · autoAssignEncodings</small></button>
+      <button class="node" data-k="basemap" aria-pressed="false"><b>Load background</b><small>activateBasemap · setBackground</small></button>
+      <button class="node" data-k="calib" aria-pressed="false"><b>Calibrate</b><small>applyCalibration · solveAffine</small></button>
+    </div>
+    <div class="lane">
+      <h3>3 · State <code>S</code></h3>
+      <button class="node" data-k="s-table" aria-pressed="false"><b>Table</b><small>headers · data · cols</small></button>
+      <button class="node" data-k="s-pos" aria-pressed="false"><b>Position</b><small>locX · locY · mercator · calib</small></button>
+      <button class="node" data-k="s-look" aria-pressed="false"><b>Look</b><small>enc · filters · speakerFilter</small></button>
+      <button class="node" data-k="s-bg" aria-pressed="false"><b>Background and media</b><small>basemaps · media · alignFiles</small></button>
+      <button class="node" data-k="s-view" aria-pressed="false"><b>View</b><small>view · labels · stagePreset</small></button>
+      <button class="node" data-k="s-edit" aria-pressed="false"><b>Moves and the log</b><small>undoStack · session · playingIndex</small></button>
+    </div>
+    <div class="lane">
+      <h3>4 · Redraw</h3>
+      <button class="node hub" data-k="render" aria-pressed="true"><b>renderAll()</b><small>the single redraw path</small></button>
+      <button class="node" data-k="project" aria-pressed="false"><b>Data → pixels</b><small>dataToPixel · projY</small></button>
+      <button class="node" data-k="visual" aria-pressed="false"><b>Value → visual</b><small>colorFor · sizeFor · shapeFor</small></button>
+      <button class="node" data-k="visible" aria-pressed="false"><b>Which rows show</b><small>rowVisible · buildStackInfo</small></button>
+      <button class="node" data-k="panels" aria-pressed="false"><b>Side panels</b><small>renderLegend · renderFilters</small></button>
+    </div>
+    <div class="lane">
+      <h3>5 · Outputs</h3>
+      <button class="node" data-k="o-svg" aria-pressed="false"><b>Points on the map</b><small>#overlay (SVG)</small></button>
+      <button class="node" data-k="o-play" aria-pressed="false"><b>Click to play</b><small>playRowAudio · showItemNote</small></button>
+      <button class="node" data-k="o-finish" aria-pressed="false"><b>Finish</b><small>downloadResultsFile · buildResultsFile</small></button>
+      <button class="node" data-k="o-export" aria-pressed="false"><b>Record window, editor exports</b><small>openModal · downloadCSV (unused)</small></button>
+    </div>
+  </div>
+  <div class="node-detail" id="nodeDetail" aria-live="polite"></div>
+
+  <h3>What triggers what</h3>
+  <p>Read a row as: this action calls this handler, which changes this part of the state, and then this much is redrawn. A participant reaches only these rows: zoom, drag the map, click an item, drag an item, <b>Finish</b>. Undo is not reachable: its button is hidden and its shortcut is turned off. The other handlers still run while the page loads (the dataset goes through <code>handleFiles</code>, the setup file through <code>applyVisualizationConfig</code>, which calls the encoding and display handlers) or are unreachable now that the sidebar is hidden.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Action</th><th>Handler</th><th>State it changes</th><th>Redraw</th></tr></thead>
+    <tbody>
+      <tr><td>Drop files</td><td><code>handleFiles</code> → <code>ingestCSV</code></td><td>Everything is reset, then <code>headers</code>, <code>data</code>, <code>cols</code>, <code>basemaps</code>, <code>media</code>, <code>alignFiles</code></td><td>Full, several times</td></tr>
+      <tr><td>Change X, Y or Mercator</td><td><code>onLocChange</code></td><td><code>locX</code>, <code>locY</code>, <code>mercator</code>, <code>skipped</code></td><td>Full, twice</td></tr>
+      <tr><td>Type an edge value</td><td><code>edgeEdited</code> → <code>applyCalibration</code></td><td><code>calib.edges</code>, <code>calib.valid</code>, <code>calib.prefilled</code></td><td>Full</td></tr>
+      <tr><td>Place a three-point marker</td><td>click on <code>#overlay</code></td><td><code>calib.pts</code>, <code>calib.affine</code></td><td>Full</td></tr>
+      <tr><td>Switch basemap</td><td><code>switchBasemap</code> → <code>activateBasemap</code></td><td>Saves edges on the old basemap; <code>activeBasemapId</code>, <code>imgW</code>, <code>imgH</code>; applies the new one's edges</td><td>Full, after the image loads</td></tr>
+      <tr><td>Pick Color, Size or Shape</td><td><code>onEncChange</code> → <code>syncEncControls</code></td><td><code>enc</code>; prunes <code>filters</code></td><td>Full</td></tr>
+      <tr><td>Tick a filter chip or click a legend entry</td><td><code>setFilter</code>, <code>toggleFilter</code></td><td><code>filters[col][value]</code></td><td>Full</td></tr>
+      <tr><td>Legend colour, size or shape override</td><td><code>setCatColor</code>, <code>setCatSize</code>, <code>setCatShape</code></td><td><code>enc.color.catColors</code>, <code>enc.size.catSizes</code>, <code>enc.shape.catShapes</code></td><td>Full</td></tr>
+      <tr><td>Move a Display slider or toggle</td><td><code>onDisplayChange</code></td><td>Nothing in <code>S</code>; the value stays in the control</td><td>Full</td></tr>
+      <tr><td>Scroll to zoom, or + and −</td><td><code>mapZoomBy</code></td><td><code>view</code></td><td>CSS transform; plus a full redraw on the next frame unless "Marker size follows map zoom" is on</td></tr>
+      <tr><td>Drag the map</td><td><code>initMapNavigation</code></td><td><code>view.tx</code>, <code>view.ty</code></td><td>CSS transform only</td></tr>
+      <tr><td>Click an item</td><td><code>onPointClick</code> → <code>playRowAudio</code></td><td><code>playingIndex</code>; one log entry</td><td>None: <code>markPlaying</code> moves the ring</td></tr>
+      <tr><td>Drag an item that is not locked</td><td><code>startPointDrag</code> (refused by <code>rowLocked</code>)</td><td>The row's X and Y while dragging; one undo entry and one log entry on release; the tab's saved copy</td><td>That element only while dragging; full on release</td></tr>
+      <tr><td>Finish, then a download button</td><td><code>openFinishPanel</code>, <code>downloadResultsFile</code></td><td><code>session.downloads</code>; one log entry</td><td>None</td></tr>
+      <tr><td>Undo and redo (not reachable by a participant: button hidden, Ctrl+Z off)</td><td><code>undo</code>, <code>redo</code></td><td><code>data</code>, both stacks; then <code>classifyColumns</code>; one log entry</td><td>Full</td></tr>
+      <tr><td>Change a column's role</td><td><code>setColumnRole</code></td><td><code>roleOverrides</code>; then <code>classifyColumns</code> and both sets of dropdowns</td><td>Full, three times</td></tr>
+      <tr><td>Save to CSV, Export setup, Snapshot PNG</td><td><code>downloadCSV</code>, <code>downloadVisualizationConfig</code>, <code>downloadSnapshot</code></td><td>Read only</td><td>None</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Things that are easy to miss</h3>
+  <ul>
+    <li><b>Display settings are not in <code>S</code>.</b> Point size, opacity, outline, ring, graticule and jitter are read from their checkboxes and sliders, in the hidden sidebar, during each redraw. The setup file sets them. The old drag and add-point checkboxes are still read and written by the setup file but no longer do anything: dragging is decided per row by <code>rowLocked()</code>, and adding points is gone.</li>
+    <li><b>Column facts are cached.</b> <code>classifyColumns()</code> fills <code>S.cols[h] = { role, numeric, uniq }</code>. Anything that changes a cell or a role must call it again, which every edit path does.</li>
+    <li><b>Legend categories are more than the data.</b> <code>legendCategories(col)</code> merges the column's unique values with any value that has a custom colour, size or shape, so an override survives when its last row is filtered or edited away.</li>
+    <li><b>Zoom is a CSS transform on <code>#mapZoomWrap</code>.</b> The SVG's <code>viewBox</code> is always the image's pixel size, so point coordinates are image pixels at every zoom level.</li>
+    <li><b>Two transforms, both invertible.</b> <code>dataToPixel()</code> draws; <code>pixelToData()</code> turns a drag or a click back into data values. Both pass Y through <code>projY()</code> / <code>invProjY()</code> when Mercator is on.</li>
+    <li><b>The Hugo site adds nothing to the app.</b> Each layout reads <code>plew-map.html</code> and inserts one <code>&lt;script&gt;</code> after <code>&lt;body&gt;</code> that sets <code>window.PLEW_HUGO</code>, and on the study pages and example pages <code>window.PLEW_EXAMPLE</code> (the manifest URL) and <code>window.PLEW_SETUP</code>. The last lines of the app's script act on those.</li>
+  </ul>
+
+  <h3>How the study page loads</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Step</th><th>Where</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>content/g1-map1.md</code> (a study page) or <code>content/examples/&lt;name&gt;.md</code></td><td>Front matter names a <code>manifest</code> and optionally a <code>setup</code>.</td></tr>
+      <tr><td>2</td><td><code>layouts/index.html</code> or <code>layouts/_default/example-map.html</code></td><td>Hugo inlines <code>plew-map.html</code> and sets <code>PLEW_EXAMPLE</code> and <code>PLEW_SETUP</code>.</td></tr>
+      <tr><td>3</td><td><code>loadRemoteExample</code></td><td>Fetches the manifest, then every file it lists, six at a time, and wraps each as a <code>File</code> in manifest order.</td></tr>
+      <tr><td>4</td><td><code>handleFiles</code></td><td>The same path as a manual drop. If no image arrived, <code>useBlankFrame()</code> supplies one.</td></tr>
+      <tr><td>5</td><td><code>loadRemoteSetup</code></td><td>Fetches the setup JSON and calls <code>applyVisualizationConfig</code>.</td></tr>
+      <tr><td>6</td><td><code>forgetSavedSessions</code></td><td>Deletes any copy of earlier work that an older version of the page saved in the tab. Nothing is restored.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The full reference (every state field, the call tree of each entry point, and an index of all functions) is the <a id="codeMapLink" href="CODE-MAP.md">code map</a>. Measured slow spots, reproducible bugs and streamlining ideas are in <a id="findingsLink" href="https://github.com/[account]/[repository]/blob/main/REVIEW-FINDINGS.md">REVIEW-FINDINGS.md</a>.</p>
+</section>
+
+</main>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+
+  // Site links: standalone defaults are in the markup; the Hugo layout supplies real URLs.
+  var nav = window.PLEW_NAV || {};
+  function setHref(id, url){ var a = document.getElementById(id); if (a && url){ a.href = url; a.hidden = false; } }
+  setHref('navEditor', nav.editor);
+  setHref('navGuide', nav.guide);
+  setHref('navExamples', nav.examples);
+  setHref('navCodeMap', nav.codeMap);
+  setHref('codeMapLink', nav.codeMap);
+
+  // Stepper
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.step-btn'));
+  function selectStep(tab, focus){
+    tabs.forEach(function(t){
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('active', on);
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ selectStep(t); });
+    t.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown'){ e.preventDefault(); selectStep(tabs[(i + 1) % tabs.length], true); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); selectStep(tabs[(i - 1 + tabs.length) % tabs.length], true); }
+    });
+  });
+  selectStep(tabs[0]);
+
+  // Internals map
+  var NODES = {
+    drop: ['Drop zone and pickers', 'Every way of handing over files ends in handleFiles(). On the participant page the drop zone and the pickers sit in the hidden sidebar and a file dropped on the page is ignored, so the only caller is the study page loader below. handleFiles() sorts files by extension into tables, images, media, transcripts and sidecars, then processes them in that order.', 'handleFiles · pickMapCsv · csvFirstHeaders · fileToDataURL · fileToMediaUrl'],
+    demo: ['Demo buttons', 'Still in the code, in the hidden sidebar; no participant can press them. Each demo draws its own background on a canvas, builds a CSV as a string and feeds both through the normal path (ingestCSV, setBackground). The behaviour tests use them.', 'loadDemoALI · loadDemoTOEIC · mulberry32'],
+    remote: ['Study page', 'A study page sets window.PLEW_EXAMPLE and window.PLEW_SETUP from its file in content/ (content/g1-map1.md and so on). The app fetches the manifest and every file it lists, calls handleFiles(), applies the setup, then forgetSavedSessions() deletes any work an older version saved in the tab: every visit starts fresh. A loading banner covers the wait; if anything fails, the page itself says so.', 'loadRemoteExample · loadRemoteSetup · forgetSavedSessions · showDatasetLoading · hideDatasetLoading'],
+    setup: ['Setup JSON', 'A saved view. applyVisualizationConfig() restores column roles first (so classification is right), then location columns, calibration, encodings, filters, display toggles (including the on-map legend\'s minimised state), labels and the active basemap, re-running each area\'s normal handler as it goes.', 'buildVisualizationConfig · applyVisualizationConfig · displaySnapshot · applyDisplaySnapshot · setMapLegendMinimized'],
+    parse: ['Parse the table', 'ingestCSV() parses the text, pulls out the reserved __PLEWMAP_CALIB__ row, resets edit history, roles, filters and custom legend values, and keeps a copy of the rows in S.originalData for "Reset all". The CSV parser detects comma, tab or semicolon and handles quoted cells on one line.', 'ingestCSV · parseDataFile · parseCSV · detectDelimiter · splitLine · parseJSON'],
+    classify: ['Classify columns', 'For each header: a role (from a prefix, an override, or a name pattern), whether every non-empty value is numeric, and the sorted list of unique values. The result, S.cols, drives every dropdown, the tooltip, the record window and the legend.', 'classifyColumns · parsePrefix · displayName · isMediaName'],
+    guess: ['First guesses', 'X and Y: loc:: columns, then lon/lat/x/y names, then the first two numeric columns. Colour: the first categorical candidate, else the first numeric one. Shape: another categorical column with at most 8 values. ID-like columns (all values unique) are excluded.', 'guessLocColumns · encCandidates · autoAssignEncodings · populateLocSelectors · populateEncSelectors'],
+    basemap: ['Load background', 'Background images are read as data: URLs and listed in S.basemaps, each with optional edges from its sidecar. activateBasemap() sets the <img> source and, once it has loaded, records the pixel size, applies that basemap\'s edges and redraws. A blank frame is a canvas-drawn image with isFrame set.', 'activateBasemap · applyBasemapCalib · switchBasemap · saveActiveBasemapCalib · parseCalibText · setBackground'],
+    calib: ['Calibrate', 'Reads the edge inputs or solves the three-point affine transform (Cramer\'s rule on a 3×3 system), sets S.calib.valid and writes the status line. Called on every edge edit, mode change, location change and embedded-calibration restore.', 'applyCalibration · setCalibMode · prefillEdges · computeDefaultEdges · resetCalibration · solveAffine · applyEmbeddedCalib'],
+    's-table': ['State: table', 'headers is the column order. data is an array of plain objects keyed by header, each with a private _index equal to its position. cols caches role, numeric and uniq per header. originalData is the untouched copy.', 'S.headers · S.data · S.cols · S.originalData · S.roleOverrides · S.columnVisibility · S.columnRecordOrder'],
+    's-pos': ['State: position', 'Which two columns are X and Y, whether Y is Mercator-projected, and the calibration: mode (edges, affine, pixels), the four edges, three reference points, the solved affine matrix, and flags for valid and prefilled.', 'S.locX · S.locY · S.mercator · S.calib · S.pendingCalib · S.skipped'],
+    's-look': ['State: look', 'enc holds the column, type and per-category overrides for each of colour, size and shape. filters is { column: { value: true|false } } and only ever contains the current categorical encoding columns. speakerFilter is a Set of selected speaker IDs.', 'S.enc · S.filters · S.speakerFilter'],
+    's-bg': ['State: background and media', 'basemaps is the list of loaded backgrounds; activeBasemapId picks one. media maps a filename to a blob: URL. alignFiles holds dropped .eaf and .TextGrid File objects; alignCache holds their parsed form, including unsaved corrections.', 'S.basemaps · S.activeBasemapId · S.imageUrl · S.imgW · S.imgH · S.isFrame · S.media · S.alignFiles · S.alignCache'],
+    's-view': ['State: view', 'Zoom and pan (scale, tx, ty), the plot size preset, the title and axis labels with their attached or fixed mode, and the position, minimised state and snapshot options of the on-map legend and zoom bar.', 'S.view · S.stagePreset · S.labels · S.legendPanelPos · S.zoomBarPos · S.snapLegendLayout · S.snapLegendTheme'],
+    's-edit': ['State: moves and the log', 'undoStack and redoStack hold one fields action per move (old and new X and Y). session holds the participant log: start time, participant code, the list of events, the time of the last change and of each download. playingIndex is the row whose sound is playing. compare and marked are left from the editor and no longer set.', 'S.undoStack · S.redoStack · S.changeLog · S.session · S.playingIndex'],
+    render: ['renderAll()', 'Empties the SVG overlay, then for each row: check filters, project to pixels, apply jitter, compute colour, size and shape, create the element and attach its listeners. A locked row gets a padlock and a click listener; any other row gets a mousedown listener that starts a drag (a press without movement counts as a click). Finishes by rebuilding the legend, the filter chips and the speaker panel.', 'renderAll · rowVisible · dataToPixel · rowLocked · lockGlyph · shapeEl · renderLegend · updateMeta'],
+    project: ['Data → pixels', 'dataToPixel() maps a row\'s X and Y to image pixels through the current calibration. Edges mode is a linear stretch; affine mode applies the solved matrix; pixels mode passes values through. pixelToData() is the exact inverse, used when dragging or adding points.', 'dataToPixel · pixelToData · projY · invProjY · clientToPixel'],
+    visual: ['Value → visual', 'colorFor() interpolates along a ramp for continuous columns or picks from a 10-colour palette by category index, honouring per-category overrides. sizeFor() does the same between Min px and Max px. shapeFor() cycles through 8 shapes.', 'colorFor · sizeFor · shapeFor · legendCategories · colRange · lerpColor · activeRamp'],
+    visible: ['Which rows show', 'A row is drawn when it passes the speaker filter and every categorical filter. buildStackInfo() groups rows that share identical coordinates so jitterPx() can fan them out in a sunflower pattern when "Spread stacked points" is on.', 'rowVisible · isFilterOn · rowPassesSpeakerFilter · buildStackInfo · jitterPx · maybeAutoJitter'],
+    panels: ['Legend', 'renderLegend() builds one read-only legend per redraw with buildLegendHtml() and shows it on the map (and in the hidden sidebar). renderFilters() and renderSpeakerFilter() still rebuild their hidden chips.', 'renderLegend · buildLegendHtml · renderMapLegendContent · renderFilters'],
+    'o-svg': ['Points on the map', 'One SVG element per visible row (circle, rect or path) inside #overlay, which sits exactly on top of the background <img>. Each carries data-row, its row\'s _index, and the class draggable or locked. Locked rows also get a padlock group that ignores the mouse.', '#overlay · #bgImage · #mapZoomWrap · showTooltip · onPointClick · startPointDrag'],
+    'o-play': ['Click to play', 'A click on an item calls playRowAudio(): one shared Audio element plays the first audio file of the row\'s med:: columns, and markPlaying() moves a yellow ring without a full redraw. A second click on the same item stops it. No audio shows "No sound" beside the item for two seconds; a file that will not play shows "Sound could not be played". Each case is logged.', 'onPointClick · playRowAudio · stopRowAudio · rowAudioUrl · markPlaying · showItemNote'],
+    'o-finish': ['Finish', 'Finish opens a small window with a participant code box and one button. It downloads one JSON file named after the code: results (buildResultsTable(): headers, rows with the final positions, calibration) and log (buildSessionLog()). Every play, move, undo, redo and download is logged and saved in sessionStorage, so a reload keeps the work; the page warns before closing while a change is not yet in a download.', 'openFinishPanel · downloadResultsFile · buildResultsFile · buildResultsTable · buildSessionLog · logSession · sessionNeedsDownload'],
+    'o-export': ['Record window and editor exports', 'Left in the code from the full editor, and no longer reachable: the record window (openModal, the editor, the comparison, the transcript viewer) and the sidebar exports (Save to CSV, Export setup, Snapshot PNG). generateCSV() is still used, by the results download.', 'openModal · openRecordEditor · fillAlignViewer · downloadCSV · downloadSnapshot · generateCSV'],
+  };
+  var detail = document.getElementById('nodeDetail');
+  var nodes = Array.prototype.slice.call(document.querySelectorAll('.node'));
+  function showNode(btn){
+    var d = NODES[btn.getAttribute('data-k')];
+    if (!d) return;
+    nodes.forEach(function(n){ n.setAttribute('aria-pressed', n === btn ? 'true' : 'false'); });
+    detail.textContent = '';
+    var h = document.createElement('h3'); h.textContent = d[0];
+    var p = document.createElement('p'); p.textContent = d[1];
+    var f = document.createElement('div'); f.className = 'fn'; f.textContent = d[2];
+    detail.appendChild(h); detail.appendChild(p); detail.appendChild(f);
+  }
+  nodes.forEach(function(n){ n.addEventListener('click', function(){
+    showNode(n);
+    var r = detail.getBoundingClientRect();
+    if (r.top > window.innerHeight || r.bottom < 0) detail.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  }); });
+  showNode(document.querySelector('.node.hub'));
+})();
+</script>
+</body>
+</html>

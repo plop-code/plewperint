@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "locX": "x",
+  "locY": "y",
+  "mercator": false,
+  "calib": {
+    "mode": "edges",
+    "mercator": false,
+    "locX": "x",
+    "locY": "y",
+    "L": 0,
+    "R": 2400,
+    "T": 0,
+    "B": 1670
+  },
+  "enc": {
+    "color": {
+      "col": "kind",
+      "type": "categorical",
+      "ramp": "viridis",
+      "catColors": {
+        "recording": "#e8590c",
+        "hum": "#1c7ed6"
+      }
+    },
+    "size": {
+      "col": "",
+      "type": "categorical",
+      "minPx": 4,
+      "maxPx": 16,
+      "catSizes": {}
+    },
+    "shape": {
+      "col": "kind",
+      "catShapes": {
+        "recording": "square",
+        "hum": "circle"
+      }
+    }
+  },
+  "filters": {
+    "kind": {
+      "recording": true,
+      "hum": true
+    }
+  },
+  "speakerFilter": {
+    "multiOnly": false,
+    "selected": []
+  },
+  "display": {
+    "baseSize": "16",
+    "opacity": "1",
+    "stroke": true,
+    "zoomScale": false,
+    "ring": false,
+    "grat": false,
+    "jitter": false,
+    "drag": false,
+    "addPoint": false,
+    "mapLegend": false
+  },
+  "roleOverrides": {},
+  "columnVisibility": {
+    "ID": true,
+    "kind": true,
+    "x": true,
+    "y": true,
+    "desc::stimulus": true,
+    "desc::correct_figure": true,
+    "med::audio": true,
+    "lock::locked": true
+  },
+  "columnRecordOrder": [
+    "ID",
+    "kind",
+    "x",
+    "y",
+    "desc::stimulus",
+    "desc::correct_figure",
+    "med::audio",
+    "lock::locked"
+  ],
+  "activeBasemapId": null,
+  "labels": {
+    "title": "",
+    "xAxis": "",
+    "yAxis": "",
+    "mode": "attached"
+  },
+  "instructions": "画面中央のオレンジ色の四角をクリックすると、英語の音声が流れます。何度でも聞いていただくことができます。\n英語の音声は、英語学習者によるイソップ物語「北風と太陽」の一部の読み上げです。聞こえる英文は\"and at last the north wind gave up the attempt\" と \"the north wind and the sun\" です。\n周囲の8つの図には、グレーの線による声の高さの変化（イントネーション曲線）と英文を表示しています。\nまた、各図の右上にある青い丸をクリックすると、その図の音声のハミング音（言葉を含まない音声）が流れます。何度でも聞いていただくことができます。\n各図のハミング音やイントネーション曲線がオレンジ色の四角の音声と最もよく合う図を選び、オレンジ色の四角を図の右上にある白い丸の上にドラッグ＆ドロップしてください。\n8つの音声をすべて聞き、8つの図それぞれにオレンジ色の四角を1つずつ入れてください。\n作業が終わったら、画面右上にある「終了」ボタンを押してください。\n※1つの図につき、1つの四角を移動したことをご確認ください。\n　1つの図に2つ以上四角を移動したり、四角が配置されていない図などがありますとデータが無効となり、お支払いができませんので、ご注意ください。",
+  "ui": {
+    "undo": "一つ前の作業に戻す",
+    "finish": "終了",
+    "finishTitle": "終了",
+    "notMovedText": "まだ図に移動していないオレンジ色の四角が{count}つあります。8つの四角をすべて図に移動してから、もう一度「終了」ボタンを押してください。",
+    "back": "作業に戻る",
+    "participantLabel": "あなたの参加者ID",
+    "participantPlaceholder": "CrowdworksのID",
+    "codeOk": "確定",
+    "downloadResults": "結果をダウンロードする",
+    "downloaded": "ダウンロードしました。",
+    "noSound": "音声がありません",
+    "playError": "音声を再生できませんでした",
+    "finishText": "これで2つのうち1つ目の作業が終了しました。\n「あなたの参加者ID」にCrowdworksのIDを入れた上で、「結果をダウンロードする」を押し、ファイルがダウンロードされたことを確認してください。2つ目の作業に進む前に、必ずこのファイルをダウンロードして、保存してください。ファイル名は変更しないでください。ファイルをダウンロードした後に、このポップアップ画面の下に2つ目の作業へのリンクが表示されますので、2つ目の作業に進んでください。",
+    "pendingText": "",
+    "doneText": "{link}",
+    "nextLabel": "2つ目の作業へ →",
+    "nextUrl": "../g2-map2/",
+    "startArea": [
+      800,
+      630,
+      1600,
+      1150
+    ],
+    "instructionsArea": [
+      848,
+      670,
+      1552,
+      1020
+    ],
+    "instructionsFontSize": 15,
+    "fitHeight": true
+  }
+}

@@ -1,0 +1,11 @@
+{{/* Study pages (content/g1-map1.md and so on): the tool with the page's dataset and setup, and nothing else.
+     Unlike example-map.html it puts no links to the examples or guides into the (hidden) sidebar: the sidebar's two
+     links are pointed at the start page, which shows only "Plewperint". */}}
+{{ $html := readFile "plew-map.html" }}
+{{ $setupJS := "" }}
+{{ with .Params.setup }}{{ $setupJS = printf "window.PLEW_SETUP=%s;" (. | relURL | jsonify) }}{{ end }}
+{{ $exampleJS := "" }}
+{{ with .Params.manifest }}{{ $exampleJS = printf "window.PLEW_EXAMPLE=%s;" (. | relURL | jsonify) }}{{ end }}
+{{ $home := .Site.Home.RelPermalink | jsonify }}
+{{ $boot := printf `<script>window.PLEW_HUGO=true;window.PLEW_EXAMPLES_INDEX=%s;window.PLEW_GUIDE=%s;%s%s</script>` $home $home $exampleJS $setupJS }}
+{{ replace $html "<body>" (printf "<body>\n%s" $boot) | safeHTML }}

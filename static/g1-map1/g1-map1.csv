@@ -1,0 +1,9 @@
+ID,kind,x,y,desc::stimulus,desc::correct_figure,med::audio,lock::locked
+A,recording,870,1100,Ta5,8,Ta5.wav,
+B,recording,964,1100,Ta1,4,Ta1.wav,
+C,recording,1058,1100,Ta4,2,Ta4.wav,
+D,recording,1152,1100,Ta2,7,Ta2.wav,
+E,recording,1246,1100,Ta6,3,Ta6.wav,
+F,recording,1340,1100,Du5,5,Du5.wav,
+G,recording,1434,1100,Ta8,6,Ta8.wav,
+H,recording,1528,1100,Ta7,1,Ta7.wav,
