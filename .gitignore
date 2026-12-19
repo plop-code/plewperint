@@ -1,0 +1,7 @@
+.hugo_build.lock
+/public/
+/resources/_gen/
+
+# macOS folder settings
+.DS_Store
+results/
